@@ -49,3 +49,11 @@ load ../bats_setup
     Z longfellow_guards.lua
     Z sfpool_regression.lua
 }
+
+@test "PROSUME two-lock signature sets (ES256, ES384, ML-DSA-65/87)" {
+    # vectors: copy of spec/two-locks/vectors/two-locks-v1.json in
+    # prosume-solutions/prosume-platform
+    run Z two_locks.lua -a "$TR/vectors/two-locks-v1.json"
+    assert_success
+    assert_output --partial 'two-lock conformance: 31 passed, 0 failed'
+}
