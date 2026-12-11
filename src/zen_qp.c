@@ -37,6 +37,20 @@
 #include <zen_octet.h>
 #include <zen_error.h>
 
+/* ML-DSA-65 and ML-DSA-87, in zen_mldsa.c */
+extern int mldsa65_keypair(lua_State *L);
+extern int mldsa65_signature(lua_State *L);
+extern int mldsa65_verify(lua_State *L);
+extern int mldsa65_pubgen(lua_State *L);
+extern int mldsa65_pubcheck(lua_State *L);
+extern int mldsa65_sigcheck(lua_State *L);
+extern int mldsa87_keypair(lua_State *L);
+extern int mldsa87_signature(lua_State *L);
+extern int mldsa87_verify(lua_State *L);
+extern int mldsa87_pubgen(lua_State *L);
+extern int mldsa87_pubcheck(lua_State *L);
+extern int mldsa87_sigcheck(lua_State *L);
+
 /*
   Quantum proof dilithium digital signature
 */
@@ -1494,6 +1508,18 @@ int luaopen_qp(lua_State *L) {
 		{"mldsa44_pubgen", ml_dsa_44_signature_pubgen},
 		{"mldsa44_pubcheck", mldsa44_signature_pubcheck},
 		{"mldsa44_signature_check", mldsa44_signature_check},
+		{"mldsa65_keypair", mldsa65_keypair},
+		{"mldsa65_signature", mldsa65_signature},
+		{"mldsa65_verify", mldsa65_verify},
+		{"mldsa65_pubgen", mldsa65_pubgen},
+		{"mldsa65_pubcheck", mldsa65_pubcheck},
+		{"mldsa65_signature_check", mldsa65_sigcheck},
+		{"mldsa87_keypair", mldsa87_keypair},
+		{"mldsa87_signature", mldsa87_signature},
+		{"mldsa87_verify", mldsa87_verify},
+		{"mldsa87_pubgen", mldsa87_pubgen},
+		{"mldsa87_pubcheck", mldsa87_pubcheck},
+		{"mldsa87_signature_check", mldsa87_sigcheck},
 		{NULL,NULL}
 	};
 	const struct luaL_Reg qp_methods[] = {
