@@ -183,6 +183,75 @@ ZEN:add_schema(
    }
 )
 
+--# ML DSA 65 and ML DSA 87 #--
+-- Same statements as mldsa44, plus key generation from a 32-byte seed
+-- (FIPS 204 ML-DSA.KeyGen_internal). As for mldsa44, an optional
+-- context string is taken from the heap object named 'ctx'.
+
+for _, lvl in ipairs({'65', '87'}) do
+   local name = 'mldsa'..lvl
+   local pubcheck = QP[name..'_pubcheck']
+   local sigcheck = QP[name..'_signature_check']
+   ZEN:add_schema({
+      [name..'_public_key'] = { import = function(obj)
+         local res = schema_get(obj, '.')
+         zencode_assert(pubcheck(res), name..' public key length is not correct')
+         return res
+      end },
+      [name..'_signature'] = { import = function(obj)
+         local res = schema_get(obj, '.')
+         zencode_assert(sigcheck(res), name..' signature length is not correct')
+         return res
+      end }
+   })
+
+   When("create "..name.." key", function()
+      initkeyring(name)
+      ACK.keyring[name] = QP[name..'_keypair']().private
+   end)
+
+   When("create "..name.." key with seed ''", function(seed)
+      local s = have(seed)
+      zencode_assert(#s == 32, name..' seed must be 32 bytes')
+      initkeyring(name)
+      ACK.keyring[name] = QP[name..'_keypair'](s).private
+   end)
+
+   When("create "..name.." public key", function()
+      empty(name..' public key')
+      local sk = havekey(name)
+      ACK[name..'_public_key'] = QP[name..'_pubgen'](sk)
+      new_codec(name..' public key')
+   end)
+
+   When("create "..name.." public key with secret key ''", function(sec)
+      local sk = have(sec)
+      empty(name..' public key')
+      ACK[name..'_public_key'] = QP[name..'_pubgen'](sk)
+      new_codec(name..' public key')
+   end)
+
+   When("create "..name.." signature of ''", function(doc)
+      local sk = havekey(name)
+      local obj = have(doc)
+      local ctx = mayhave'ctx' or nil
+      empty(name..' signature')
+      ACK[name..'_signature'] = QP[name..'_signature'](sk, zencode_serialize(obj), ctx)
+      new_codec(name..' signature')
+   end)
+
+   IfWhen("verify '' has a "..name.." signature in '' by ''", function(msg, sig, by)
+      local pk = load_pubkey_compat(by, name)
+      local m = have(msg)
+      local s = have(sig)
+      local ctx = mayhave'ctx' or nil
+      zencode_assert(
+         QP[name..'_verify'](pk, s, zencode_serialize(m), ctx),
+         'The '..name..' signature by '..by..' is not authentic'
+      )
+   end)
+end
+
 --# DILITHIUM #--
 
 -- generate the private key

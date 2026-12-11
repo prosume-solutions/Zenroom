@@ -10,7 +10,7 @@
 #include "symmetric.h"
 #include "fips202.h"
 
-int pqcrystals_ml_dsa_44_zen_keypair(uint8_t *pk, uint8_t *sk, const uint8_t *randbytes) {
+int ZEN_MLDSA_NAMESPACE(keypair)(uint8_t *pk, uint8_t *sk, const uint8_t *randbytes) {
   uint8_t seedbuf[2*SEEDBYTES + CRHBYTES];
   uint8_t tr[TRBYTES];
   const uint8_t *rho, *rhoprime, *key;
@@ -58,7 +58,7 @@ int pqcrystals_ml_dsa_44_zen_keypair(uint8_t *pk, uint8_t *sk, const uint8_t *ra
 }
 
 
-int pqcrystals_ml_dsa_44_zen_pub_gen(uint8_t *pk, uint8_t *sk){
+int ZEN_MLDSA_NAMESPACE(pub_gen)(uint8_t *pk, uint8_t *sk){
   uint8_t rho[SEEDBYTES], key[SEEDBYTES], tr[TRBYTES];
   polyveck s2, t1, t0;
   polyvecl mat[K];
@@ -87,7 +87,7 @@ int pqcrystals_ml_dsa_44_zen_pub_gen(uint8_t *pk, uint8_t *sk){
 }
 
 
-int pqcrystals_ml_dsa_44_zen_signature(uint8_t *sig,
+int ZEN_MLDSA_NAMESPACE(signature)(uint8_t *sig,
 			size_t *siglen,
 			const uint8_t *m,
 			size_t mlen,
