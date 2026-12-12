@@ -82,6 +82,10 @@ local keytypes <const> = {
         import = function(obj) return schema_get(obj, 'es256', nop, O.from_base64) end,
         export = function(obj) return obj.es256:octet():base64() end
     },
+    es384 = {
+        import = function(obj) return schema_get(obj, 'es384', nop, O.from_base64) end,
+        export = function(obj) return obj.es384:octet():base64() end
+    },
     credential = {
         import = function(obj) return schema_get(obj, 'credential', INT.new, O.from_base64) end,
         export = function(obj) return obj.credential:octet():base64() end
