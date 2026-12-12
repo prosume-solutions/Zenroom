@@ -44,14 +44,19 @@ zexe() {
     tmpout=$TMP/out
     tmperr=$TMP/err
 
+    # optional Lua sideload (-l), e.g. to pin TIME_NOW_OVERRIDE in
+    # tests whose fixtures expire: set sideload=<file> before zexe
+    lopt=""
+    if [ "$sideload" != "" ]; then lopt="-l $sideload"; fi
+
     if [ "$keys" != "" ]; then
-	$ZENROOM_EXECUTABLE -z -c $conf -k $keys -a $input $script  1>$tmpout 2> >(tee $tmperr >&2)
+	$ZENROOM_EXECUTABLE -z -c $conf $lopt -k $keys -a $input $script  1>$tmpout 2> >(tee $tmperr >&2)
 	status=$?
     elif [ "$input" != "" ]; then
-	$ZENROOM_EXECUTABLE -z -c $conf -a $input $script           1>$tmpout 2> >(tee $tmperr >&2)
+	$ZENROOM_EXECUTABLE -z -c $conf $lopt -a $input $script           1>$tmpout 2> >(tee $tmperr >&2)
 	status=$?
     else
-	$ZENROOM_EXECUTABLE -z -c $conf $script                     1>$tmpout 2> >(tee $tmperr >&2)
+	$ZENROOM_EXECUTABLE -z -c $conf $lopt $script                     1>$tmpout 2> >(tee $tmperr >&2)
 	status=$?
     fi
     if [ $status == 0 ]; then
