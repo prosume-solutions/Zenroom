@@ -100,7 +100,7 @@ static const octet *mldsa_ctx_arg(lua_State *L, int n, const char **err) {
 /* keypair([seed]) -> { private = sk, public = pk } */
 static int mldsa_keypair(lua_State *L, const mldsa_params *P) {
 	BEGIN();
-	char *failed_msg = NULL;
+	const char *failed_msg = NULL;
 	uint8_t seed[MLDSA_SEED_BYTES];
 	const octet *in = NULL;
 	octet *sk = NULL, *pk = NULL;
@@ -132,7 +132,7 @@ end:
 /* pubgen(sk) -> pk */
 static int mldsa_pubgen(lua_State *L, const mldsa_params *P) {
 	BEGIN();
-	char *failed_msg = NULL;
+	const char *failed_msg = NULL;
 	const octet *sk = NULL;
 	octet *pk = NULL;
 	sk = o_arg(L, 1); SAFE_GOTO(sk, "Could not allocate private key");
@@ -155,7 +155,7 @@ end:
    deterministic variant. Same rule as mldsa44_signature. */
 static int mldsa_signature(lua_State *L, const mldsa_params *P) {
 	BEGIN();
-	char *failed_msg = NULL;
+	const char *failed_msg = NULL;
 	uint8_t rnd[MLDSA_RND_BYTES];
 	const octet *sk = NULL, *m = NULL, *ctx = NULL;
 	octet *sig = NULL;
@@ -196,7 +196,7 @@ end:
 /* verify(pk, sig, m [, ctx]) -> boolean (argument order as mldsa44_verify) */
 static int mldsa_verify(lua_State *L, const mldsa_params *P) {
 	BEGIN();
-	char *failed_msg = NULL;
+	const char *failed_msg = NULL;
 	const octet *pk = NULL, *sig = NULL, *m = NULL, *ctx = NULL;
 	const char *err = NULL;
 	pk = o_arg(L, 1); SAFE_GOTO(pk, "Could not allocate public key");
