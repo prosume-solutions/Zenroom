@@ -41,6 +41,12 @@ local crypto = {
           alias = { 'p256', 'es-256', 'secp256r1', 'p-256' },
           methods = { }
         },
+        { IANA = 'ES384',
+          keyring = 'es384',
+          lib = 'es384',
+          alias = { 'p384', 'es-384', 'secp384r1', 'p-384' },
+          methods = { }
+        },
         { IANA = 'ML-DSA-44',
           keyring = 'mldsa44',
           lib = 'qp',
@@ -49,6 +55,22 @@ local crypto = {
           methods = { sign   = 'mldsa44_signature',
                       verify = 'mldsa44_verify',
                       pubgen = 'mldsa44_pubgen'  }
+        },
+        { IANA = 'ML-DSA-65',
+          keyring = 'mldsa65',
+          lib = 'qp',
+          alias = { 'fips204-65' },
+          methods = { sign   = 'mldsa65_signature',
+                      verify = 'mldsa65_verify',
+                      pubgen = 'mldsa65_pubgen'  }
+        },
+        { IANA = 'ML-DSA-87',
+          keyring = 'mldsa87',
+          lib = 'qp',
+          alias = { 'fips204-87' },
+          methods = { sign   = 'mldsa87_signature',
+                      verify = 'mldsa87_verify',
+                      pubgen = 'mldsa87_pubgen'  }
         },
         { IANA = 'RS256',
           keyring = 'rsa',

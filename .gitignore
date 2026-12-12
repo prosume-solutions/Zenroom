@@ -24,6 +24,8 @@ src/zen_ecp_factory.h
 
 # generated test files
 test/**/*.json
+# fixed test vectors, not test output
+!test/vectors/two-locks-v1.json
 test/**/*.zen
 
 # build targets in zenroom

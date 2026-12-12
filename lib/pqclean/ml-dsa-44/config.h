@@ -14,14 +14,17 @@
 #define CRYPTO_ALGNAME "ML-DSA-44"
 #define DILITHIUM_NAMESPACETOP pqcrystals_ml_dsa_44_ref
 #define DILITHIUM_NAMESPACE(s) pqcrystals_ml_dsa_44_ref_##s
+#define ZEN_MLDSA_NAMESPACE(s) pqcrystals_ml_dsa_44_zen_##s
 #elif DILITHIUM_MODE == 3
 #define CRYPTO_ALGNAME "ML-DSA-65"
 #define DILITHIUM_NAMESPACETOP pqcrystals_ml_dsa_65_ref
 #define DILITHIUM_NAMESPACE(s) pqcrystals_ml_dsa_65_ref_##s
+#define ZEN_MLDSA_NAMESPACE(s) pqcrystals_ml_dsa_65_zen_##s
 #elif DILITHIUM_MODE == 5
 #define CRYPTO_ALGNAME "ML-DSA-87"
 #define DILITHIUM_NAMESPACETOP pqcrystals_ml_dsa_87_ref
 #define DILITHIUM_NAMESPACE(s) pqcrystals_ml_dsa_87_ref_##s
+#define ZEN_MLDSA_NAMESPACE(s) pqcrystals_ml_dsa_87_zen_##s
 #endif
 
 #endif

@@ -65,6 +65,18 @@ local function mldsa44_f(o)
    end
    return o
 end
+local function mldsa65_f(o)
+   if #o ~= 4032 then
+       error('mldsa65 key length is not correct: '..#o, 3)
+   end
+   return o
+end
+local function mldsa87_f(o)
+   if #o ~= 4896 then
+       error('mldsa87 key length is not correct: '..#o, 3)
+   end
+   return o
+end
 local function rsa_f(o)
    if #o ~= 1280 then
        error('rsa key length is not correct: '..#o, 3)
@@ -81,6 +93,10 @@ local keytypes <const> = {
     es256 = {
         import = function(obj) return schema_get(obj, 'es256', nop, O.from_base64) end,
         export = function(obj) return obj.es256:octet():base64() end
+    },
+    es384 = {
+        import = function(obj) return schema_get(obj, 'es384', nop, O.from_base64) end,
+        export = function(obj) return obj.es384:octet():base64() end
     },
     credential = {
         import = function(obj) return schema_get(obj, 'credential', INT.new, O.from_base64) end,
@@ -134,6 +150,14 @@ local keytypes <const> = {
     mldsa44 = {
         import = function(obj) return schema_get(obj, 'mldsa44', mldsa44_f, O.from_base64) end,
         export = function(obj) return obj.mldsa44:octet():base64() end
+    },
+    mldsa65 = {
+        import = function(obj) return schema_get(obj, 'mldsa65', mldsa65_f, O.from_base64) end,
+        export = function(obj) return obj.mldsa65:octet():base64() end
+    },
+    mldsa87 = {
+        import = function(obj) return schema_get(obj, 'mldsa87', mldsa87_f, O.from_base64) end,
+        export = function(obj) return obj.mldsa87:octet():base64() end
     },
     schnorr = {
         import = function(obj) return schema_get(obj, 'schnorr', nop, O.from_base64) end,

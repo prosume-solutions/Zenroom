@@ -10,11 +10,11 @@ ZEN_SOURCES := src/zenroom.o src/zen_error.o src/lua_functions.o		\
     src/zen_io.o src/zen_parse.o src/zen_config.o src/zen_octet.o		\
     src/zen_ecp.o src/zen_ecp2.o src/zen_big.o src/zen_fp12.o			\
     src/zen_random.o src/zen_hash.o src/zen_ecdh_factory.o				\
-    src/zen_ecdh.o src/zen_x509.o src/zen_aes.o src/zen_qp.o			\
+    src/zen_ecdh.o src/zen_x509.o src/zen_aes.o src/zen_qp.o src/zen_mldsa.o			\
     src/zen_ed.o src/zen_float.o src/zen_time.o src/api_hash.o			\
     src/api_sign.o src/api_recipe.o src/randombytes.o src/zen_fuzzer.o src/cortex_m.o	\
     src/p256-m.o src/zen_p256.o src/zen_rsa.o src/zen_bbs.o				\
-    src/zen_longfellow.o src/zen_mayo.o src/zen_secp.o
+    src/zen_longfellow.o src/zen_mayo.o src/zen_secp.o src/zen_p384.o
 
 ZEN_INCLUDES += -Isrc -Ilib/lua54/src -Ilib -I/usr/local/include	\
 -Ilib/milagro-crypto-c/build/include -Ilib/milagro-crypto-c/include	\
@@ -34,10 +34,13 @@ ldadd := ${pwd}/lib/lua54/src/liblua.a
 lua_embed_opts := ""
 ecdh_curve ?= SECP256K1
 ecp_curve  ?= BLS381
+# P-384 for ES384 signatures (zen_p384.c), always built alongside the two above
+es384_curve := NIST384
 milib := ${pwd}/lib/milagro-crypto-c/build/lib
 ldadd += ${milib}/libamcl_curve_${ecp_curve}.a
 ldadd += ${milib}/libamcl_pairing_${ecp_curve}.a
 ldadd += ${milib}/libamcl_curve_${ecdh_curve}.a
+ldadd += ${milib}/libamcl_curve_${es384_curve}.a
 ldadd += ${milib}/libamcl_rsa_2048.a ${milib}/libamcl_rsa_4096.a
 ldadd += ${milib}/libamcl_x509.a
 ldadd += ${milib}/libamcl_core.a
@@ -87,7 +90,7 @@ rsa_bits := "2048,4096"
 # NUMS384E NUMS512W NUMS512E SECP256K1 BN254 BN254CX BLS381 BLS383
 # BLS24 BLS48 FP256BN FP512BN BLS461
 # see lib/milagro-crypto-c/cmake/AMCLParameters.cmake
-milagro_cmake_flags += -DBUILD_SHARED_LIBS=OFF -DBUILD_PYTHON=OFF -DBUILD_DOXYGEN=OFF -DBUILD_DOCS=OFF -DBUILD_BENCHMARKS=OFF -DBUILD_EXAMPLES=OFF -DWORD_SIZE=32 -DBUILD_PAILLIER=OFF -DBUILD_X509=ON -DBUILD_WCC=OFF -DBUILD_MPIN=OFF -DAMCL_CURVE=${ecdh_curve},${ecp_curve} -DAMCL_RSA=${rsa_bits} -DAMCL_PREFIX=AMCL_ -DCMAKE_SHARED_LIBRARY_LINK_FLAGS="" -DC99=1 -DPAIRING_FRIENDLY_BLS381='BLS' -DCOMBA=1 -DBUILD_TESTING=OFF
+milagro_cmake_flags += -DBUILD_SHARED_LIBS=OFF -DBUILD_PYTHON=OFF -DBUILD_DOXYGEN=OFF -DBUILD_DOCS=OFF -DBUILD_BENCHMARKS=OFF -DBUILD_EXAMPLES=OFF -DWORD_SIZE=32 -DBUILD_PAILLIER=OFF -DBUILD_X509=ON -DBUILD_WCC=OFF -DBUILD_MPIN=OFF -DAMCL_CURVE=${ecdh_curve},${ecp_curve},${es384_curve} -DAMCL_RSA=${rsa_bits} -DAMCL_PREFIX=AMCL_ -DCMAKE_SHARED_LIBRARY_LINK_FLAGS="" -DC99=1 -DPAIRING_FRIENDLY_BLS381='BLS' -DCOMBA=1 -DBUILD_TESTING=OFF
 
 #-----------------
 # quantum-proof
