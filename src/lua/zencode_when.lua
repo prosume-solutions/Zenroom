@@ -39,6 +39,18 @@ IfWhen("verify '' is not found", function(el)
     zencode_assert(not _is_found(el), "Object should not be found: "..el)
 end)
 
+-- left-pad an octet with zero bytes to a fixed length, e.g. a
+-- big-endian number to its field width; longer octets are refused
+When("pad '' to '' bytes", function(name, len)
+    local o <const> = have(name)
+    zencode_assert(luatype(o) ~= 'table', "Cannot pad a table: "..name)
+    local n <const> = tonumber(len) or tonumber(tostring(have(len)))
+    zencode_assert(n and n > 0, "Invalid pad length: "..tostring(len))
+    local oct <const> = o:octet()
+    zencode_assert(#oct <= n, "Cannot pad "..name.." of "..#oct.." bytes to "..n)
+    ACK[uscore(name)] = oct:pad(n)
+end)
+
 When("append '' to ''", function(src, dest)
 		local val = have(src)
 		local dst = have(dest)

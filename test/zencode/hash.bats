@@ -296,3 +296,45 @@ EOF
     save_output 'multihash_defined_input_3_512.json'
     assert_output '{"multihash_sha3_512":"144098a2d34ebb5ab5452cc6211efd99715942c75210d0ee91f7e8897f777d2aed668c8dd9f7b52042b44514dc282e7c6b4da9c5e21ea14ef259ac29579918d4869d"}'
 }
+
+@test "HKDF-SHA-256 (RFC 5869 test case A.1)" {
+    cat <<EOF > hkdf_rfc5869.json
+{"ikm":"0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b","salt":"000102030405060708090a0b0c","info":"f0f1f2f3f4f5f6f7f8f9"}
+EOF
+    cat <<EOF | zexe hkdf_rfc5869.zen hkdf_rfc5869.json
+Rule check version 5.0.0
+Given I have a 'hex' named 'ikm'
+and I have a 'hex' named 'salt'
+and I have a 'hex' named 'info'
+When I create the hkdf of 'ikm' with salt 'salt' info 'info' and length '42'
+Then print the 'hkdf' as 'hex'
+EOF
+    save_output hkdf_rfc5869_out.json
+    assert_output '{"hkdf":"3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865"}'
+}
+
+@test "Pad an octet to a fixed number of bytes" {
+    cat <<EOF > pad.json
+{"short":"abcd","exact":"01020304"}
+EOF
+    cat <<EOF | zexe pad.zen pad.json
+Rule check version 5.0.0
+Given I have a 'hex' named 'short'
+and I have a 'hex' named 'exact'
+When I pad 'short' to '4' bytes
+and I pad 'exact' to '4' bytes
+Then print the 'short' as 'hex'
+and print the 'exact' as 'hex'
+EOF
+    save_output pad_out.json
+    assert_output '{"exact":"01020304","short":"0000abcd"}'
+    cat <<EOF > pad_long.zen
+Rule check version 5.0.0
+Given I have a 'hex' named 'exact'
+When I pad 'exact' to '2' bytes
+Then print the 'exact' as 'hex'
+EOF
+    run $ZENROOM_EXECUTABLE -z -a pad.json pad_long.zen
+    assert_failure
+    assert_line --partial 'Cannot pad exact of 4 bytes to 2'
+}
