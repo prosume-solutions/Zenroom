@@ -38,6 +38,7 @@
 	@copyright Dyne.org foundation 2026
 */
 
+#include <string.h>
 #include <amcl.h>
 #include <ecdh_NIST384.h>
 
@@ -94,6 +95,25 @@ static int p384_valid_secret(const octet *sk) {
 	return !BIG_384_29_iszilch(s) && BIG_384_29_comp(s, n) < 0;
 }
 
+/* Reduce 64 bytes of key material to a secret scalar in [1, n-1]:
+   d = (okm mod (n-1)) + 1, the extra-random-bits method of FIPS 186-5
+   A.2.1. Used by keygen (okm from Zenroom's RNG) and by derive_secret
+   (okm from HKDF, Two Locks Core Spec section 8). */
+static void p384_reduce_okm(char *sk, const char *okm) {
+	DBIG_384_29 dd;
+	BIG_384_29 n1, d;
+	BIG_384_29_dfromBytesLen(dd, (char*)okm, P384_OKM_SIZE);
+	BIG_384_29_rcopy(n1, CURVE_Order_NIST384);
+	BIG_384_29_dec(n1, 1);
+	BIG_384_29_norm(n1);
+	BIG_384_29_dmod(d, dd, n1);
+	BIG_384_29_inc(d, 1);
+	BIG_384_29_norm(d);
+	BIG_384_29_toBytes(sk, d);
+	BIG_384_29_zero(d);
+	BIG_384_29_dzero(dd);
+}
+
 /*** Generate a random ES384 secret key from Zenroom's random generator.
 
 	@function ES384.keygen
@@ -105,12 +125,16 @@ static int p384_valid_secret(const octet *sk) {
 static int p384_keygen(lua_State *L) {
 	BEGIN();
 	zenroom_t *Z = zen_get_context(L);
-	char wbuf[P384_UNCOMPRESSED_PK_SIZE];
-	octet W = {.len = 0, .max = sizeof(wbuf), .val = wbuf};
+	char okm[P384_OKM_SIZE];
 	octet *sk = o_new(L, P384_SK_SIZE); SAFE(sk, "Could not create ES384 secret key");
+	if(zen_rng_fill(Z, okm, sizeof(okm)) != 0) {
+		memset(okm, 0, sizeof(okm));
+		THROW("Random generator unavailable");
+		END(1);
+	}
+	p384_reduce_okm(sk->val, okm);
 	sk->len = P384_SK_SIZE;
-	ECP_NIST384_KEY_PAIR_GENERATE(Z->random_generator, sk, &W);
-	OCT_clear(&W);
+	memset(okm, 0, sizeof(okm));
 	END(1);
 }
 
@@ -266,23 +290,12 @@ static int p384_derive_secret(lua_State *L) {
 	char *failed_msg = NULL;
 	const octet *okm = NULL;
 	octet *sk = NULL;
-	DBIG_384_29 dd;
-	BIG_384_29 n1, d;
 	okm = o_arg(L, 1); SAFE_GOTO(okm, "Could not allocate key material");
 	SAFE_GOTO(okm->len == P384_OKM_SIZE, "Invalid key material length: 64 bytes expected");
-	BIG_384_29_dfromBytesLen(dd, okm->val, P384_OKM_SIZE);
-	BIG_384_29_rcopy(n1, CURVE_Order_NIST384);
-	BIG_384_29_dec(n1, 1);
-	BIG_384_29_norm(n1);
-	BIG_384_29_dmod(d, dd, n1);
-	BIG_384_29_inc(d, 1);
-	BIG_384_29_norm(d);
 	sk = o_new(L, P384_SK_SIZE); SAFE_GOTO(sk, "Could not create ES384 secret key");
-	BIG_384_29_toBytes(sk->val, d);
+	p384_reduce_okm(sk->val, okm->val);
 	sk->len = P384_SK_SIZE;
 end:
-	BIG_384_29_zero(d);
-	BIG_384_29_dzero(dd);
 	o_free(L, okm);
 	if(failed_msg) {
 		THROW(failed_msg);
