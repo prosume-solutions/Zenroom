@@ -53,7 +53,12 @@ load ../bats_setup
 @test "PROSUME two-lock signature sets (ES256, ES384, ML-DSA-65/87)" {
     # vectors: copy of spec/two-locks/vectors/two-locks-v1.json in
     # prosume-solutions/prosume-platform
-    run Z two_locks.lua -a "$TR/vectors/two-locks-v1.json"
+    # The vectors are inlined as DATA at the top of the script, because
+    # not every test executor passes -a (the Rust one ignores it).
+    script="$BATS_TEST_TMPDIR/two_locks_with_vectors.lua"
+    { printf 'DATA = [==['; cat "$TR/vectors/two-locks-v1.json"; printf ']==]\n'
+      cat "$T/two_locks.lua"; } > "$script"
+    run Z "$script"
     assert_success
     assert_output --partial 'two-lock conformance: 31 passed, 0 failed'
 }
