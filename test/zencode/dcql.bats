@@ -10,6 +10,16 @@ else
     next_day=$(date -u -v+1d +"%Y-%m-%dT%H:%M:%SZ")
 fi
 
+# Pin Zenroom's clock to 2026-01-01T00:00:00Z for tests whose
+# dc+sd-jwt fixtures have a fixed exp, so they do not start failing
+# once that date has passed.
+pin_time_now() {
+    cat << EOF | save_asset dcql_time_now.lua
+TIME_NOW_OVERRIDE = '1767225600'
+EOF
+    sideload="$BATS_FILE_TMPDIR/dcql_time_now.lua"
+}
+
 @test "DCQL: validate dcql_query structure" {
     # examples from https://openid.net/specs/openid-4-verifiable-presentations-1_0.html#appendix-D
     cat << EOF | save_asset example_dcql_query.data.json
@@ -486,6 +496,8 @@ EOF
 }
 
 @test "DCQL: simple dc+sd-jwt query" {
+    # dc+sd-jwt fixtures expire (exp 2026-10-15, 2026-10-31)
+    pin_time_now
     cat << EOF | save_asset simple_dcsdjwt_dcql_query.keys.json
 {
     "my_query": {
@@ -674,6 +686,8 @@ EOF
 }
 
 @test "DCQL: select credentials matching a DCQL query (complex)" {
+    # dc+sd-jwt fixtures expire (exp 2026-10-15, 2026-10-31)
+    pin_time_now
     cat << EOF | save_asset dcql_query.keys.json
 {
     
@@ -960,6 +974,8 @@ EOF
 }
 
 @test "DCQL: dc+sd-jwt with claim_sets with multiple claims in disclosure" {
+    # dc+sd-jwt fixtures expire (exp 2026-10-15, 2026-10-31)
+    pin_time_now
     cat << EOF | save_asset dc+sd-jwt_claim_sets.data.json
 {
     "dcql_query": {
