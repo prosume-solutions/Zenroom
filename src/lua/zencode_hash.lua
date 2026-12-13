@@ -190,6 +190,21 @@ When("create HMAC of '' with key ''",function(obj, key)
     end
 )
 
+-- HKDF with SHA-256 (RFC 5869): extract with the salt, expand with the
+-- info to the given length in bytes (1 to 8160)
+When("create hkdf of '' with salt '' info '' and length ''",function(ikm, salt, info, len)
+        local k <const> = have(ikm)
+        local s <const> = have(salt)
+        local i <const> = have(info)
+        local n <const> = tonumber(len) or tonumber(tostring(have(len)))
+        zencode_assert(n and n > 0 and n <= 255 * 32,
+                       'Invalid hkdf length: 1 to 8160 bytes')
+        empty'hkdf'
+        ACK.hkdf = HASH.hkdf_expand(HASH.hkdf_extract(s:octet(), k:octet()), i:octet(), n)
+        new_codec('hkdf', { zentype = 'e' })
+    end
+)
+
 When("create key derivation of ''",function(obj)
         local src = have(obj)
         if luatype(src) == 'table' then
