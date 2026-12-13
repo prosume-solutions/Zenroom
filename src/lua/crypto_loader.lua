@@ -50,6 +50,22 @@ local crypto = {
                       verify = 'mldsa44_verify',
                       pubgen = 'mldsa44_pubgen'  }
         },
+        { IANA = 'ML-DSA-65',
+          keyring = 'mldsa65',
+          lib = 'qp',
+          alias = { 'fips204-65' },
+          methods = { sign   = 'mldsa65_signature',
+                      verify = 'mldsa65_verify',
+                      pubgen = 'mldsa65_pubgen'  }
+        },
+        { IANA = 'ML-DSA-87',
+          keyring = 'mldsa87',
+          lib = 'qp',
+          alias = { 'fips204-87' },
+          methods = { sign   = 'mldsa87_signature',
+                      verify = 'mldsa87_verify',
+                      pubgen = 'mldsa87_pubgen'  }
+        },
         { IANA = 'RS256',
           keyring = 'rsa',
           lib = 'rsa',
