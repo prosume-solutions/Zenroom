@@ -59,6 +59,7 @@ extern int luaopen_time(lua_State *L);
 extern int luaopen_qp(lua_State *L);
 extern int luaopen_ed(lua_State *L);
 extern int luaopen_p256(lua_State *L);
+extern int luaopen_p384(lua_State *L);
 extern int luaopen_x509(lua_State *L);
 extern int luaopen_varint(lua_State *L);
 extern int luaopen_longfellow(lua_State *L);
@@ -200,6 +201,8 @@ int zen_require(lua_State *L) {
 		luaL_requiref(L, s, luaopen_ed, 1); }
 	else if(strcasecmp(s, "es256")  ==0) {
 		luaL_requiref(L, s, luaopen_p256, 1); }
+	else if(strcasecmp(s, "es384")  ==0) {
+		luaL_requiref(L, s, luaopen_p384, 1); }
 	else if(strcasecmp(s, "bbs")  ==0) {
 		luaL_requiref(L, s, luaopen_bbs, 1); }
 	else if(strcasecmp(s, "x509")  ==0) {
